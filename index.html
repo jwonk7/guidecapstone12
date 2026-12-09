@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>효소를 붙잡아 두면 배터리는 더 오래 갈까? (Copy)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Design plan: soft paper-cut card deck. Blue #7AB2CC taken from the guide cat;
+   green #85CC7A matched to the same HSV saturation (.40) and value (.80).
+   Rounded 20-24px radii, 3px ink outlines, one accent per element. */
+:root{
+  --blue:#7AB2CC; --blue-soft:#AAD3E6; --blue-tint:#CEE8F5; --blue-bg:#E3F4FC;
+  --blue-mid:#5289A3; --blue-deep:#316075;
+  --green:#85CC7A; --green-soft:#B2E6AA; --green-tint:#D3F5CE; --green-bg:#E7FCE3;
+  --green-mid:#5CA352; --green-deep:#3A7531;
+  --ink:#26404C; --ink-soft:#587684; --line:#26404C;
+  --paper:#FBFDFE; --card:#FFFFFF;
+  --sh:0 6px 0 rgba(38,64,76,.12);
+  --pad:clamp(14px,3vw,26px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{background:var(--paper);color:var(--ink);
+  font-family:'Noto Sans KR',system-ui,-apple-system,'Segoe UI',sans-serif;
+  font-size:clamp(14.5px,1.05vw + 10px,17.5px);line-height:1.72;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none}
+h1,h2,h3,.fun{font-family:'Jua','Noto Sans KR',system-ui,sans-serif;font-weight:400;letter-spacing:.2px}
+b,strong{font-weight:700}
+a{color:var(--blue-deep)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+/* ---- shell ---- */
+.app{height:100svh;height:100dvh;min-height:100vh;display:grid;
+  grid-template-rows:auto 1fr auto;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px var(--pad) 8px;border-bottom:2px solid var(--blue-tint);background:var(--paper)}
+.brand{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.brand svg{width:26px;height:26px;flex:none}
+.brand span{font-family:'Jua';font-size:clamp(13px,2.6vw,16px);color:var(--ink-soft);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang{display:flex;border:2.5px solid var(--line);border-radius:999px;overflow:hidden;flex:none;background:#fff}
+.lang button{font-family:'Jua';font-size:13px;border:0;background:transparent;color:var(--ink-soft);
+  padding:5px 13px;cursor:pointer;line-height:1.4}
+.lang button[aria-pressed="true"]{background:var(--blue);color:#fff}
+</style>
+
+<div class="app">
+
+  <header class="bar">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="23" r="11" fill="#fff" stroke="#26404C" stroke-width="3"/><path d="M11 14 L13 6 L19 11 Z" fill="#7AB2CC" stroke="#26404C" stroke-width="3" stroke-linejoin="round"/><path d="M29 14 L27 6 L21 11 Z" fill="#7AB2CC" stroke="#26404C" stroke-width="3" stroke-linejoin="round"/><circle cx="16" cy="22" r="1.9" fill="#26404C"/><circle cx="24" cy="22" r="1.9" fill="#26404C"/></svg>
+      <span id="brandTxt">Group 12 · EBFC 하이드로젤</span>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="btnKo" aria-pressed="true">한국어</button>
+      <button id="btnEn" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+<style>
+/* ---- stage: guide + card ---- */
+.stage{display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:10px;
+  padding:10px var(--pad);min-height:0}
+.guide{display:flex;align-items:flex-end;gap:10px;min-width:0}
+.cat{width:clamp(62px,16vw,88px);flex:none;transform-origin:bottom center;animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-5px) rotate(1.5deg)}}
+.bubble{position:relative;flex:1;min-width:0;background:var(--blue-bg);border:3px solid var(--line);
+  border-radius:20px;padding:10px 14px;font-family:'Jua';font-size:clamp(14px,2.9vw,17px);
+  line-height:1.55;box-shadow:var(--sh)}
+.bubble::after{content:"";position:absolute;left:-11px;bottom:16px;width:14px;height:14px;
+  background:var(--blue-bg);border-left:3px solid var(--line);border-bottom:3px solid var(--line);
+  transform:rotate(45deg);border-radius:0 0 0 4px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:24px;box-shadow:var(--sh);
+  padding:clamp(16px,3.4vw,30px);overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+.card h2{margin:0 0 .5em;font-size:clamp(20px,4.6vw,30px);line-height:1.28}
+.card p{margin:0 0 .85em}
+.card p:last-child{margin-bottom:0}
+.kicker.key{background:var(--blue-tint);border-color:var(--blue-mid);color:var(--blue-deep)}
+.kicker{display:inline-block;font-family:'Jua';font-size:13px;letter-spacing:.4px;
+  background:var(--green-tint);border:2px solid var(--green-mid);color:var(--green-deep);
+  border-radius:999px;padding:2px 11px;margin-bottom:10px}
+.art{margin:14px 0 16px;display:block;width:100%;height:auto}
+.note{background:var(--green-bg);border-left:6px solid var(--green);border-radius:0 14px 14px 0;
+  padding:10px 14px;margin:14px 0 0;font-size:.95em}
+.big{font-family:'Jua';color:var(--blue-deep);font-size:1.25em}
+.find{display:flex;gap:11px;margin:0 0 .9em;align-items:flex-start}
+.find .n{flex:none;width:27px;height:27px;border-radius:50%;background:var(--blue);color:#fff;
+  font-family:'Jua';display:grid;place-items:center;font-size:15px;margin-top:3px}
+.find p{margin:0}
+.reflist{font-size:.78em;line-height:1.5;color:var(--ink-soft);margin:10px 0 0}
+.reflist div{margin:0 0 5px;padding-left:12px;text-indent:-12px}
+.two{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:700px){.two{grid-template-columns:1fr 1fr}}
+.mini{background:var(--blue-bg);border:2.5px solid var(--blue-soft);border-radius:16px;padding:10px 13px}
+.mini>b:first-child{display:block;font-family:'Jua';font-size:1.02em;margin-bottom:2px}
+
+/* desktop + landscape: guide beside the card */
+@media (min-width:820px){
+  .stage{grid-template-columns:minmax(230px,30%) 1fr;grid-template-rows:1fr;gap:clamp(14px,2.2vw,28px);
+    padding:clamp(14px,2.2vw,24px) var(--pad)}
+  .guide{flex-direction:column;align-items:center;justify-content:center;gap:14px}
+  .cat{width:min(100%,190px)}
+  .bubble{flex:none;width:100%}
+  .bubble::after{left:50%;bottom:auto;top:-11px;margin-left:-7px;
+    border-left:3px solid var(--line);border-bottom:0;border-top:3px solid var(--line);border-radius:4px 0 0 0}
+}
+@media (max-height:560px) and (orientation:landscape){
+  .stage{grid-template-columns:minmax(150px,24%) 1fr;grid-template-rows:1fr}
+  .guide{flex-direction:column;justify-content:center;gap:8px}
+  .cat{width:min(100%,104px)}
+  .bubble{flex:none;width:100%;font-size:13.5px;padding:8px 11px}
+  .bubble::after{left:50%;bottom:auto;top:-11px;margin-left:-7px;border-bottom:0;border-top:3px solid var(--line);border-radius:4px 0 0 0}
+  body{line-height:1.6}
+  .card{padding:14px 16px;border-radius:18px}
+}
+</style>
+
+  <main class="stage">
+    <div class="guide">
+      <svg class="cat" id="cat" viewBox="0 0 200 210" aria-hidden="true"></svg>
+      <div class="bubble" id="bubble"></div>
+    </div>
+    <section class="card" id="card" tabindex="-1" aria-live="polite"></section>
+  </main>
+
+<style>
+/* ---- nav ---- */
+.nav{display:flex;align-items:center;gap:12px;padding:8px var(--pad) 12px;border-top:2px solid var(--blue-tint)}
+.nav button.arrow{font-family:'Jua';font-size:15px;border:3px solid var(--line);background:#fff;color:var(--ink);
+  border-radius:999px;padding:7px 16px;cursor:pointer;box-shadow:0 3px 0 rgba(38,64,76,.15);line-height:1.4}
+.nav button.arrow:disabled{opacity:.3;cursor:default;box-shadow:none}
+.nav button.arrow:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 rgba(38,64,76,.15)}
+.dots{flex:1;display:flex;justify-content:center;flex-wrap:wrap;gap:7px}
+.dots button{width:11px;height:11px;border-radius:50%;border:2px solid var(--blue-mid);background:#fff;
+  padding:0;cursor:pointer}
+.dots button[aria-current="true"]{background:var(--blue);border-color:var(--ink);transform:scale(1.25)}
+@media (max-width:420px){.dots button{width:9px;height:9px;gap:5px}}
+</style>
+
+  <nav class="nav">
+    <button class="arrow" id="prev" aria-label="prev">‹</button>
+    <div class="dots" id="dots"></div>
+    <button class="arrow" id="next" aria-label="next">›</button>
+  </nav>
+</div>
+
+<script>
+/* ============ the guide cat (original character: "Jelly", a lab cat) ============ */
+const FACES={
+  normal:'<circle cx="80" cy="96" r="7" fill="#26404C"/><circle cx="120" cy="96" r="7" fill="#26404C"/><circle cx="82.5" cy="93.5" r="2.4" fill="#fff"/><circle cx="122.5" cy="93.5" r="2.4" fill="#fff"/><path d="M93 112 q7 7 14 0" fill="none" stroke="#26404C" stroke-width="3.4" stroke-linecap="round"/>',
+  happy :'<path d="M72 98 q8 -11 16 0" fill="none" stroke="#26404C" stroke-width="4" stroke-linecap="round"/><path d="M112 98 q8 -11 16 0" fill="none" stroke="#26404C" stroke-width="4" stroke-linecap="round"/><path d="M90 109 q10 11 20 0" fill="none" stroke="#26404C" stroke-width="3.4" stroke-linecap="round"/>',
+  think :'<circle cx="80" cy="96" r="7" fill="#26404C"/><path d="M112 97 q8 -8 16 0" fill="none" stroke="#26404C" stroke-width="4" stroke-linecap="round"/><circle cx="82.5" cy="93.5" r="2.4" fill="#fff"/><ellipse cx="100" cy="113" rx="5" ry="4" fill="none" stroke="#26404C" stroke-width="3.2"/>',
+  wow   :'<circle cx="79" cy="95" r="9" fill="#26404C"/><circle cx="121" cy="95" r="9" fill="#26404C"/><circle cx="82" cy="91.5" r="3" fill="#fff"/><circle cx="124" cy="91.5" r="3" fill="#fff"/><ellipse cx="100" cy="114" rx="7.5" ry="6" fill="#fff" stroke="#26404C" stroke-width="3.2"/>',
+  soft  :'<path d="M72 99 q8 -9 16 0" fill="none" stroke="#26404C" stroke-width="4" stroke-linecap="round"/><path d="M112 99 q8 -9 16 0" fill="none" stroke="#26404C" stroke-width="4" stroke-linecap="round"/><path d="M94 112 q6 5 12 0" fill="none" stroke="#26404C" stroke-width="3.2" stroke-linecap="round"/>'
+};
+function drawCat(mood){
+  return `
+  <path d="M142 176 q34 2 33 -24 q-1 -14 -13 -15" fill="none" stroke="#26404C" stroke-width="7" stroke-linecap="round"/>
+  <path d="M166 142 q10 2 9 12" fill="none" stroke="#7AB2CC" stroke-width="7" stroke-linecap="round"/>
+  <path d="M68 136 Q56 142 57 164 Q58 190 74 197 Q100 204 126 197 Q142 190 143 164 Q144 142 132 136 Z" fill="#fff" stroke="#26404C" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M68 140 Q58 146 58 166 Q59 189 74 196 L88 150 Z" fill="#AAD3E6"/>
+  <path d="M132 140 Q142 146 142 166 Q141 189 126 196 L112 150 Z" fill="#AAD3E6"/>
+  <path d="M88 150 L100 170 L112 150" fill="none" stroke="#26404C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="100" cy="178" r="5" fill="#85CC7A" stroke="#26404C" stroke-width="3"/>
+  <ellipse cx="56" cy="170" rx="11" ry="13" fill="#fff" stroke="#26404C" stroke-width="4.5"/>
+  <ellipse cx="144" cy="170" rx="11" ry="13" fill="#fff" stroke="#26404C" stroke-width="4.5"/>
+  <path d="M58 60 L50 20 L88 44 Z" fill="#fff" stroke="#26404C" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M142 60 L150 20 L112 44 Z" fill="#fff" stroke="#26404C" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M62 56 L58 34 L78 47 Z" fill="#AAD3E6"/>
+  <path d="M138 56 L142 34 L122 47 Z" fill="#AAD3E6"/>
+  <circle cx="100" cy="96" r="52" fill="#fff" stroke="#26404C" stroke-width="5"/>
+  <path d="M52 74 Q100 40 148 74" fill="none" stroke="#7AB2CC" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="71" cy="63" r="13" fill="#CEE8F5" stroke="#26404C" stroke-width="4"/>
+  <circle cx="129" cy="63" r="13" fill="#CEE8F5" stroke="#26404C" stroke-width="4"/>
+  ${FACES[mood]||FACES.normal}
+  <path d="M46 102 L26 97 M46 114 L25 116" stroke="#26404C" stroke-width="3" stroke-linecap="round"/>
+  <path d="M154 102 L174 97 M154 114 L175 116" stroke="#26404C" stroke-width="3" stroke-linecap="round"/>`;
+}
+
+/* ============ small illustrations ============ */
+const BL='#7AB2CC', GR='#85CC7A', IN='#26404C';
+function L_(k,e){return (typeof lang!=='undefined'&&lang==='en')?e:k;}
+function buildArt(){return {
+cell:`<svg class="art" viewBox="0 0 560 140" role="img" aria-label="glucose to enzyme to electrode">
+<circle cx="52" cy="70" r="26" fill="${GR}" stroke="${IN}" stroke-width="3.5"/><text x="52" y="76" text-anchor="middle" font-family="Jua" font-size="19" fill="#1d3b14">${L_('포도당','glucose')}</text>
+<path d="M88 70 h42" stroke="${IN}" stroke-width="4" marker-end="url(#a1)"/>
+<rect x="138" y="34" width="112" height="72" rx="18" fill="#fff" stroke="${IN}" stroke-width="3.5"/>
+<text x="194" y="66" text-anchor="middle" font-family="Jua" font-size="20" fill="${IN}">${L_('효소','enzyme')}</text>
+<text x="194" y="88" text-anchor="middle" font-family="Jua" font-size="17" fill="#587684">GOx</text>
+<path d="M258 70 h42" stroke="${IN}" stroke-width="4" marker-end="url(#a1)"/>
+<circle cx="322" cy="70" r="20" fill="${BL}" stroke="${IN}" stroke-width="3.5"/><text x="322" y="76" text-anchor="middle" font-family="Jua" font-size="20" fill="#143040">e⁻</text>
+<path d="M350 70 h42" stroke="${IN}" stroke-width="4" marker-end="url(#a1)"/>
+<rect x="400" y="28" width="56" height="84" rx="8" fill="#4a545f" stroke="${IN}" stroke-width="3.5"/>
+<text x="428" y="128" text-anchor="middle" font-family="Jua" font-size="17" fill="#587684">${L_('전극','electrode')}</text>
+<path d="M470 70 h44" stroke="${GR}" stroke-width="5" marker-end="url(#a2)"/>
+<text x="500" y="54" text-anchor="middle" font-family="Jua" font-size="19" fill="${'#3A7531'}">${L_('전류','current')}</text>
+<defs><marker id="a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="${IN}"/></marker>
+<marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="${GR}"/></marker></defs></svg>`,
+
+leak:`<svg class="art" viewBox="0 0 560 150" role="img" aria-label="enzymes leaking out of the gel">
+<rect x="40" y="30" width="200" height="90" rx="16" fill="${GR}" opacity=".35" stroke="${IN}" stroke-width="3.5"/>
+<circle cx="80" cy="60" r="11" fill="#fff" stroke="${IN}" stroke-width="3"/><circle cx="130" cy="88" r="11" fill="#fff" stroke="${IN}" stroke-width="3"/><circle cx="190" cy="56" r="11" fill="#fff" stroke="${IN}" stroke-width="3"/>
+<circle cx="300" cy="46" r="11" fill="#fff" stroke="${IN}" stroke-width="3" opacity=".8"/>
+<circle cx="370" cy="96" r="11" fill="#fff" stroke="${IN}" stroke-width="3" opacity=".55"/>
+<circle cx="450" cy="54" r="11" fill="#fff" stroke="${IN}" stroke-width="3" opacity=".3"/>
+<path d="M248 70 q60 -30 120 0 q50 22 100 -6" fill="none" stroke="${IN}" stroke-width="3" stroke-dasharray="7 8" stroke-linecap="round"/>
+<text x="140" y="140" text-anchor="middle" font-family="Jua" font-size="18" fill="#587684">${L_('젤 안','inside the gel')}</text>
+<text x="400" y="140" text-anchor="middle" font-family="Jua" font-size="18" fill="#587684">${L_('물속으로…','out into the water…')}</text></svg>`,
+
+nets:`<svg class="art" viewBox="0 0 560 170" role="img" aria-label="three crosslink densities">
+<g>${[0,1,2].map(function(i){
+ var x=40+i*180, n=[3,5,8][i], lbl=['0.5 mol%','1.0 mol%','2.0 mol%'][i];
+ var g='<rect x="'+x+'" y="22" width="140" height="100" rx="14" fill="'+GR+'" opacity=".25" stroke="'+IN+'" stroke-width="3"/>';
+ for(var k=1;k<n;k++){var px=x+140*k/n;g+='<line x1="'+px+'" y1="22" x2="'+px+'" y2="122" stroke="'+IN+'" stroke-width="2" opacity=".5"/>';}
+ for(var k=1;k<Math.round(n*0.7);k++){var py=22+100*k/Math.round(n*0.7);g+='<line x1="'+x+'" y1="'+py+'" x2="'+(x+140)+'" y2="'+py+'" stroke="'+IN+'" stroke-width="2" opacity=".5"/>';}
+ g+='<circle cx="'+(x+40)+'" cy="60" r="9" fill="#fff" stroke="'+IN+'" stroke-width="2.5"/>';
+ g+='<circle cx="'+(x+100)+'" cy="95" r="9" fill="#fff" stroke="'+IN+'" stroke-width="2.5"/>';
+ g+='<text x="'+(x+70)+'" y="146" text-anchor="middle" font-family="Jua" font-size="19" fill="'+IN+'">'+lbl+'</text>';
+ return g;}).join('')}</g>
+<text x="280" y="166" text-anchor="middle" font-family="Jua" font-size="17" fill="#587684">${L_('← 그물이 촘촘해질수록 →','← tighter mesh →')}</text></svg>`,
+
+cuvette:`<svg class="art" viewBox="0 0 560 160" role="img" aria-label="colour fading over time">
+${[0,1,2,3,4].map(function(i){var x=48+i*98, op=[1,.78,.56,.36,.2][i];
+return '<rect x="'+x+'" y="26" width="58" height="86" rx="7" fill="#F2C43A" opacity="'+op+'" stroke="'+IN+'" stroke-width="3"/>'+
+'<text x="'+(x+29)+'" y="132" text-anchor="middle" font-family="Jua" font-size="18" fill="#587684">'+(i*15)+L_('분',' min')+'</text>';}).join('')}
+<path d="M48 148 h464" stroke="${IN}" stroke-width="3" marker-end="url(#a3)"/>
+<text x="280" y="18" text-anchor="middle" font-family="Jua" font-size="18" fill="${IN}">${L_('색이 빠지는 속도 = 효소가 일하는 속도','how fast the colour fades = how fast the enzyme works')}</text>
+<defs><marker id="a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="${IN}"/></marker></defs></svg>`,
+
+model:`<svg class="art" viewBox="0 0 560 150" role="img" aria-label="model checked against hand calculation">
+<rect x="36" y="20" width="210" height="110" rx="14" fill="#fff" stroke="${IN}" stroke-width="3.5"/>
+<path d="M56 108 C96 108 106 50 146 50 C186 50 196 74 226 74" fill="none" stroke="${GR}" stroke-width="4.5"/>
+<text x="141" y="32" text-anchor="middle" font-family="Jua" font-size="18" fill="#587684">COMSOL</text>
+<rect x="314" y="20" width="210" height="110" rx="14" fill="${BL}" opacity=".18" stroke="${IN}" stroke-width="3.5"/>
+<text x="419" y="32" text-anchor="middle" font-family="Jua" font-size="18" fill="#587684">${L_('손계산','by hand')}</text>
+<text x="419" y="88" text-anchor="middle" font-family="Jua" font-size="26" fill="${IN}">ΔT = qL / k</text>
+<path d="M254 75 h52" stroke="${IN}" stroke-width="3" stroke-dasharray="6 6"/>
+<circle cx="280" cy="75" r="20" fill="${GR}" stroke="${IN}" stroke-width="3.5"/>
+<path d="M271 75 l6 7 l12 -14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+
+slow:`<svg class="art" viewBox="0 0 560 150" role="img" aria-label="our enzyme vs textbook">
+<text x="24" y="44" font-family="Jua" font-size="19" fill="${IN}">${L_('교과서','textbook')}</text>
+<rect x="150" y="26" width="380" height="30" rx="15" fill="${BL}" stroke="${IN}" stroke-width="3"/>
+<text x="340" y="48" text-anchor="middle" font-family="Jua" font-size="20" fill="#143040">240</text>
+<text x="24" y="104" font-family="Jua" font-size="19" fill="${IN}">${L_('우리 값','ours')}</text>
+<rect x="150" y="86" width="16" height="30" rx="8" fill="${GR}" stroke="${IN}" stroke-width="3"/>
+<text x="186" y="108" font-family="Jua" font-size="20" fill="${'#3A7531'}">10</text>
+<text x="280" y="140" text-anchor="middle" font-family="Jua" font-size="17" fill="#587684">${L_('반응 속도 상수 (M⁻¹s⁻¹)','rate constant (M⁻¹s⁻¹)')}</text></svg>`,
+
+ladder:`<svg class="art" viewBox="0 0 560 248" role="img" aria-label="current against the ceilings">
+${[[L_('우리 전류','our current'),0.006,GR,'0.006'],[L_('페리시안화물 한계','ferricyanide limit'),0.96,'#D7DBE0','0.96'],[L_('포도당 한계','glucose limit'),2.05,'#D7DBE0','2.05'],[L_('+2 K 발열','+2 K heating'),53,'#D7DBE0','53']].map(function(r,i){
+var y=16+i*44, L=212, R=478, lx=L+(Math.log10(r[1])+2.6)/4.3*(R-L);
+return '<text x="'+(L-11)+'" y="'+(y+19)+'" text-anchor="end" font-family="Jua" font-size="18" fill="'+IN+'">'+r[0]+'</text>'+
+'<rect x="'+L+'" y="'+y+'" width="'+Math.max(lx-L,4)+'" height="26" fill="'+r[2]+'" stroke="'+IN+'" stroke-width="2.5"/>'+
+'<text x="'+(lx+9)+'" y="'+(y+20)+'" font-family="Jua" font-size="18" fill="'+IN+'">'+r[3]+'</text>';}).join('')}
+<line x1="212" y1="192" x2="478" y2="192" stroke="${IN}" stroke-width="2.5"/><line x1="${212+(-2+2.6)/4.3*266}" y1="192" x2="${212+(-2+2.6)/4.3*266}" y2="198" stroke="${IN}" stroke-width="2"/><text x="${212+(-2+2.6)/4.3*266}" y="214" text-anchor="middle" font-family="Jua" font-size="15" fill="#587684">0.01</text><line x1="${212+(-1+2.6)/4.3*266}" y1="192" x2="${212+(-1+2.6)/4.3*266}" y2="198" stroke="${IN}" stroke-width="2"/><text x="${212+(-1+2.6)/4.3*266}" y="214" text-anchor="middle" font-family="Jua" font-size="15" fill="#587684">0.1</text><line x1="${212+(0+2.6)/4.3*266}" y1="192" x2="${212+(0+2.6)/4.3*266}" y2="198" stroke="${IN}" stroke-width="2"/><text x="${212+(0+2.6)/4.3*266}" y="214" text-anchor="middle" font-family="Jua" font-size="15" fill="#587684">1</text><line x1="${212+(1+2.6)/4.3*266}" y1="192" x2="${212+(1+2.6)/4.3*266}" y2="198" stroke="${IN}" stroke-width="2"/><text x="${212+(1+2.6)/4.3*266}" y="214" text-anchor="middle" font-family="Jua" font-size="15" fill="#587684">10</text><line x1="${212+(2+2.6)/4.3*266}" y1="192" x2="${212+(2+2.6)/4.3*266}" y2="198" stroke="${IN}" stroke-width="2"/><text x="${212+(2+2.6)/4.3*266}" y="214" text-anchor="middle" font-family="Jua" font-size="15" fill="#587684">100</text>
+<text x="345" y="236" text-anchor="middle" font-family="Jua" font-size="16" fill="#587684">${L_('mA/cm² (로그 눈금)','mA/cm² (log scale)')}</text></svg>`,
+
+noise:`<svg class="art" viewBox="0 0 560 160" role="img" aria-label="signal against noise">
+<rect x="40" y="24" width="220" height="104" rx="14" fill="#fff" stroke="${IN}" stroke-width="3"/>
+<line x1="56" y1="76" x2="244" y2="76" stroke="#C0392B" stroke-width="3" stroke-dasharray="8 6"/>
+<rect x="110" y="96" width="80" height="18" fill="${GR}" stroke="${IN}" stroke-width="2.5"/>
+<text x="150" y="44" text-anchor="middle" font-family="Jua" font-size="19" fill="${IN}">${L_('2시간','2 hours')}</text>
+<text x="150" y="150" text-anchor="middle" font-family="Jua" font-size="17" fill="#C0392B">${L_('잡음에 묻힘','lost in the noise')}</text>
+<rect x="300" y="24" width="220" height="104" rx="14" fill="#fff" stroke="${IN}" stroke-width="3"/>
+<line x1="316" y1="112" x2="504" y2="112" stroke="#C0392B" stroke-width="3" stroke-dasharray="8 6"/>
+<rect x="370" y="60" width="80" height="54" fill="${GR}" stroke="${IN}" stroke-width="2.5"/>
+<text x="410" y="44" text-anchor="middle" font-family="Jua" font-size="19" fill="${IN}">${L_('6시간','6 hours')}</text>
+<text x="410" y="150" text-anchor="middle" font-family="Jua" font-size="17" fill="${'#3A7531'}">${L_('신호가 보임','signal shows')}</text></svg>`,
+
+gap:`<svg class="art" viewBox="0 0 560 140" role="img" aria-label="the cancelled measurement day">
+<rect x="180" y="18" width="200" height="104" rx="14" fill="#fff" stroke="${IN}" stroke-width="3.5"/>
+<rect x="180" y="18" width="200" height="26" rx="14" fill="${BL}" stroke="${IN}" stroke-width="3.5"/>
+<rect x="180" y="38" width="200" height="6" fill="${BL}"/>
+<text x="280" y="37" text-anchor="middle" font-family="Jua" font-size="18" fill="#143040">${L_('11월 20일','20 November')}</text>
+<path d="M216 64 L344 112 M344 64 L216 112" stroke="#C0392B" stroke-width="7" stroke-linecap="round"/></svg>`,
+
+steps:`<svg class="art" viewBox="0 0 560 150" role="img" aria-label="two tips">
+${[['1',L_('속도부터 재기','measure speed first')],['2',L_('가정을 측정','measure the assumptions')]].map(function(s,i){
+var x=120+i*200;return '<circle cx="'+(x+50)+'" cy="58" r="34" fill="'+(i==0?GR:BL)+'" stroke="'+IN+'" stroke-width="3.5"/>'+
+'<text x="'+(x+50)+'" y="70" text-anchor="middle" font-family="Jua" font-size="32" fill="'+IN+'">'+s[0]+'</text>'+
+'<text x="'+(x+50)+'" y="124" text-anchor="middle" font-family="Jua" font-size="19" fill="'+IN+'">'+s[1]+'</text>';}).join('')}</svg>`,
+
+ga:`<svg class="art" viewBox="0 0 560 218" role="img" aria-label="predicted enzyme left after 24 hours">
+${[['GA 0.5',30,7.5,'25%'],['GA 1.0',30,15,'50%'],['GA 2.0',25,17.7,'71%']].map(function(r,i){
+var cx=118+i*150, base=150, sc=3.6;
+return '<rect x="'+(cx-46)+'" y="'+(base-r[1]*sc)+'" width="42" height="'+(r[1]*sc)+'" fill="#D3F5CE" stroke="'+IN+'" stroke-width="3"/>'+
+'<rect x="'+(cx+4)+'" y="'+(base-r[2]*sc)+'" width="42" height="'+(r[2]*sc)+'" fill="'+BL+'" stroke="'+IN+'" stroke-width="3"/>'+
+'<text x="'+(cx+25)+'" y="'+(base-r[2]*sc-9)+'" text-anchor="middle" font-family="Jua" font-size="18" fill="#316075">'+r[3]+'</text>'+
+'<text x="'+cx+'" y="174" text-anchor="middle" font-family="Jua" font-size="19" fill="'+IN+'">'+r[0]+'</text>';}).join('')}
+<line x1="54" y1="150" x2="520" y2="150" stroke="${IN}" stroke-width="3"/>
+<rect x="150" y="188" width="22" height="14" fill="#D3F5CE" stroke="${IN}" stroke-width="2.5"/>
+<text x="180" y="200" font-family="Jua" font-size="17" fill="#587684">${L_('처음','at the start')}</text>
+<rect x="286" y="188" width="22" height="14" fill="${BL}" stroke="${IN}" stroke-width="2.5"/>
+<text x="316" y="200" font-family="Jua" font-size="17" fill="#587684">${L_('24시간 뒤','after 24 h')}</text>
+<text x="54" y="24" font-family="Jua" font-size="17" fill="#587684">${L_('살아 있는 효소 (%) · 막대 위 숫자 = 처음 대비 남은 비율','active enzyme (%) · number above bar = share of the starting amount')}</text></svg>`,
+
+science:`<svg class="art" viewBox="0 0 560 190" role="img" aria-label="three fields behind the project">
+${[[L_('화학','Chemistry'),L_('GA가 키토산과','GA stitches chitosan'),L_('효소를 이어 붙인다','and enzyme together'),'#D3F5CE'],
+   [L_('생물','Biology'),L_('GOx가 포도당에서','two electrons come'),L_('전자를 빼낸다','off the glucose'),'#CEE8F5'],
+   [L_('물리','Physics'),L_('포도당은 확산으로','glucose arrives'),L_('젤에 들어온다','by diffusion'),'#E7FCE3']].map(function(c,i){
+var x=6+i*186;
+return '<rect x="'+x+'" y="18" width="176" height="152" rx="18" fill="'+c[3]+'" stroke="'+IN+'" stroke-width="3.5"/>'+
+'<text x="'+(x+88)+'" y="62" text-anchor="middle" font-family="Jua" font-size="26" fill="'+IN+'">'+c[0]+'</text>'+
+'<text x="'+(x+88)+'" y="106" text-anchor="middle" font-family="Jua" font-size="16" fill="#39515c">'+c[1]+'</text>'+
+'<text x="'+(x+88)+'" y="132" text-anchor="middle" font-family="Jua" font-size="16" fill="#39515c">'+c[2]+'</text>';}).join('')}</svg>`,
+
+flow:`<svg class="art" viewBox="0 0 560 300" role="img" aria-label="how the two halves connect">
+<text x="14" y="38" font-family="Jua" font-size="20" fill="#316075">wet lab</text>
+${[L_('보정','calibrate'),L_('효소 속도','enzyme speed'),L_('전극 11개','11 electrodes')].map(function(t,i){
+var x=116+i*148;return '<rect x="'+x+'" y="16" width="130" height="52" rx="14" fill="#CEE8F5" stroke="'+IN+'" stroke-width="3.5"/>'+
+'<text x="'+(x+65)+'" y="48" text-anchor="middle" font-family="Jua" font-size="19" fill="'+IN+'">'+t+'</text>'+
+(i<2?'<path d="M'+(x+134)+' 42 h10" stroke="'+IN+'" stroke-width="3.5" marker-end="url(#f1)"/>':'');}).join('')}
+<path d="M181 72 V128 H300 V168" fill="none" stroke="${BL}" stroke-width="4.5" marker-end="url(#f2)"/>
+<text x="196" y="118" font-family="Jua" font-size="18" fill="#316075">${L_('여기서 잰 효소 속도 하나가','the one speed we measured')}</text>
+<text x="196" y="146" font-family="Jua" font-size="18" fill="#316075">${L_('모델의 핵심 입력이 된다','becomes the model’s key input')}</text>
+<text x="14" y="206" font-family="Jua" font-size="20" fill="#3A7531">dry lab</text>
+${[L_('열 검증','heat check'),L_('확산·반응','diffusion'),L_('전류 예측','predict current')].map(function(t,i){
+var x=116+i*148;return '<rect x="'+x+'" y="178" width="130" height="52" rx="14" fill="#D3F5CE" stroke="'+IN+'" stroke-width="3.5"/>'+
+'<text x="'+(x+65)+'" y="210" text-anchor="middle" font-family="Jua" font-size="19" fill="'+IN+'">'+t+'</text>'+
+(i<2?'<path d="M'+(x+134)+' 204 h10" stroke="'+IN+'" stroke-width="3.5" marker-end="url(#f1)"/>':'');}).join('')}
+<text x="116" y="268" font-family="Jua" font-size="17" fill="#587684">${L_('각 단계는 손으로 푼 답과 맞춰본 뒤에 다음으로 넘어갔습니다','every stage was checked against a hand calculation first')}</text>
+<defs><marker id="f1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="${IN}"/></marker>
+<marker id="f2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="${BL}"/></marker></defs></svg>`,
+
+proto:`<svg class="art" viewBox="0 0 560 222" role="img" aria-label="cross-section of the proposed electrode">
+<rect x="120" y="16" width="330" height="48" fill="#E3F4FC" stroke="#9FBCD6" stroke-width="2"/>
+<text x="134" y="46" font-family="Jua" font-size="18" fill="#316075">${L_('포도당 + 페리시안화물 용액','glucose + ferricyanide solution')}</text>
+<rect x="120" y="64" width="330" height="30" fill="#F2F8FD" stroke="#9FBCD6" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="134" y="86" font-family="Jua" font-size="16" fill="#587684">${L_('확산층 0.1 mm (가정)','diffusion layer 0.1 mm (assumed)')}</text>
+<rect x="120" y="94" width="330" height="52" fill="#D3F5CE" stroke="${IN}" stroke-width="3.5"/>
+<text x="134" y="118" font-family="Jua" font-size="19" fill="${IN}">${L_('키토산 젤 + 효소','chitosan gel + enzyme')}</text>
+<text x="134" y="140" font-family="Jua" font-size="16" fill="#3A7531">${L_('두께 0.2 mm · GA 2.0 mol%','0.2 mm thick · 2.0 mol% GA')}</text>
+${[0,1,2,3,4].map(function(i){return '<circle cx="'+(300+i*28)+'" cy="118" r="7" fill="#fff" stroke="'+IN+'" stroke-width="2.5"/>';}).join('')}
+<rect x="120" y="146" width="330" height="40" fill="#4A545F" stroke="${IN}" stroke-width="3.5"/>
+<text x="134" y="172" font-family="Jua" font-size="18" fill="#fff">${L_('카본 클로스 1 × 1 cm','carbon cloth 1 × 1 cm')}</text>
+<rect x="62" y="94" width="58" height="92" fill="#CFD5DC" stroke="${IN}" stroke-width="3.5"/>
+<rect x="450" y="94" width="58" height="92" fill="#CFD5DC" stroke="${IN}" stroke-width="3.5"/>
+<text x="62" y="212" font-family="Jua" font-size="16" fill="#587684">${L_('절연 테이프가 1 × 1 cm만 열어 둡니다','tape leaves only 1 × 1 cm open')}</text>
+</svg>`,
+
+sigma:`<svg class="art" viewBox="0 0 560 170" role="img" aria-label="signal grows from 1.6 to 4.8 sigma">
+<rect x="36" y="30" width="200" height="98" rx="16" fill="#fff" stroke="${IN}" stroke-width="3.5"/>
+<text x="136" y="60" text-anchor="middle" font-family="Jua" font-size="18" fill="#587684">${L_('2시간 · 효소 그대로','2 h · enzyme as is')}</text>
+<text x="136" y="104" text-anchor="middle" font-family="Jua" font-size="34" fill="#C0392B">1.6σ</text>
+<path d="M254 79 h52" stroke="${IN}" stroke-width="4" marker-end="url(#s1)"/>
+<rect x="324" y="30" width="200" height="98" rx="16" fill="#D3F5CE" stroke="${IN}" stroke-width="3.5"/>
+<text x="424" y="60" text-anchor="middle" font-family="Jua" font-size="18" fill="#3A7531">${L_('6시간 · 효소 3배','6 h · 3× enzyme')}</text>
+<text x="424" y="104" text-anchor="middle" font-family="Jua" font-size="34" fill="#3A7531">4.8σ</text>
+<text x="280" y="156" text-anchor="middle" font-family="Jua" font-size="17" fill="#587684">${L_('잡음 대비 신호 크기','signal against the noise')}</text>
+<defs><marker id="s1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="${IN}"/></marker></defs></svg>`,
+
+wider:`<svg class="art" viewBox="0 0 560 160" role="img" aria-label="what this could mean">
+${[[L_('센서 패치 교체','patch changes'),'2.7×',L_('덜 자주','less often'),'#D3F5CE'],
+   [L_('다른 효소·매개체','other pairs'),'→',L_('같은 방법 적용','same method'),'#CEE8F5'],
+   [L_('체내 발열 한계','implant heat limit'),'+2 K',L_('한참 아래','far below'),'#E7FCE3']].map(function(c,i){
+var x=18+i*182;
+return '<rect x="'+x+'" y="14" width="166" height="130" rx="18" fill="'+c[3]+'" stroke="'+IN+'" stroke-width="3.5"/>'+
+'<text x="'+(x+83)+'" y="48" text-anchor="middle" font-family="Jua" font-size="17" fill="#39515c">'+c[0]+'</text>'+
+'<text x="'+(x+83)+'" y="96" text-anchor="middle" font-family="Jua" font-size="32" fill="'+IN+'">'+c[1]+'</text>'+
+'<text x="'+(x+83)+'" y="126" text-anchor="middle" font-family="Jua" font-size="17" fill="#39515c">'+c[2]+'</text>';}).join('')}</svg>`
+};}
+let ART=null;
+</script>
+
+<script>
+/* ============ content ============ */
+const TEAM=['Kim Juwon','Kim Hyunji','Kim Yongchan','Kim Yeji','Park Hyeonseon','Ahn Jungwon','Chung Hyeonwoo'];
+const REFS=[
+ 'Argüelles-Monal, W., Goycoolea, F. M., Peniche, C., & Higuera-Ciapara, I. (1998). Rheological study of the chitosan/glutaraldehyde chemical gel system. <i>Polymer Gels and Networks, 6</i>(6), 429–440.',
+ 'Bahar, T. (2019). Stability improvement by crosslinking of previously immobilized glucose oxidase on carbon nanotube-based bioanode. <i>Turkish Journal of Chemistry, 43</i>(6), 1570–1579.',
+ 'Crank, J. (1975). <i>The mathematics of diffusion</i> (2nd ed.). Clarendon Press.',
+ 'Gibson, Q. H., Swoboda, B. E. P., & Massey, V. (1964). Kinetics and mechanism of action of glucose oxidase. <i>Journal of Biological Chemistry, 239</i>, 3927–3934.',
+ 'Herrera Morales, J. M. (2018). <i>Bioheat dissipation of an implantable brain-machine interface</i>. COMSOL Conference 2018.',
+ 'International Diabetes Federation. (2025). <i>IDF diabetes atlas</i> (11th ed.).',
+ 'Mackie, J. S., & Meares, P. (1955). The diffusion of electrolytes in a cation-exchange resin membrane. I. <i>Proceedings of the Royal Society A, 232</i>(1191), 498–509.',
+ 'Rubenwolf, S., et al. (2012). Prolongation of electrode lifetime in biofuel cells by periodic enzyme renewal. <i>Applied Microbiology and Biotechnology, 96</i>(3), 841–849.',
+ 'Tao, Z., Raffel, R. A., Souid, A.-K., & Goodisman, J. (2009). Kinetic studies on enzyme-catalyzed reactions. <i>Biophysical Journal, 96</i>(7), 2977–2988.',
+ 'Tetianec, L., & Kulys, J. (2005). Study of kinetics of <i>Aspergillus niger</i> glucose oxidase reaction with pentacyanoferrates. <i>Biologija, 4</i>, 43–47.'
+].map(function(r){return '<div>'+r+'</div>';}).join('');
+const DRIVE='https://drive.google.com/drive/folders/15NXqeHTt7gq-PgTf6NuF_ny-ScX-TkOH?usp=sharing';
+
+const PAGES=[
+{mood:'happy',art:null,
+ ko:{kick:'USS 캡스톤 2026 · 12조',
+   h:'효소를 붙잡아 두면,<br>배터리는 더 오래 갈까?',
+   body:`<p class="big">키토산 젤에 가둔 포도당 산화효소 이야기</p>
+   <p>글루타르알데하이드라는 접착제로 젤을 얼마나 단단히 묶어야, 효소가 도망가지 않으면서도 일을 계속할 수 있을까요. 그걸 알아보려고 wet lab과 dry lab을 같이 썼습니다.</p>
+   <div class="note"><b>한양대학교 YK 인터칼리지 · 2026년 2학기</b><br>${TEAM.join(' · ')}</div>`,
+   bub:'안녕! 난 젤리야. 이 연구를 한 장씩 같이 볼까?'},
+ en:{kick:'USS Capstone 2026 · Group 12',
+   h:'If we glue the enzyme down,<br>does the battery last longer?',
+   body:`<p class="big">A story about glucose oxidase trapped in a chitosan gel</p>
+   <p>How tightly should the gel be tied with a glue called glutaraldehyde, so the enzyme stays put but can still do its job? To find out, we used a wet lab and a dry lab together.</p>
+   <div class="note"><b>Hanyang University YK Intercollege · Semester 2, 2026</b><br>${TEAM.join(' · ')}</div>`,
+   bub:"Hi! I'm Jelly. Shall we go through this one page at a time?"}},
+
+{mood:'normal',art:null,
+ ko:{kick:'한눈에 보기',h:'30초로 보는 전체 이야기',
+   body:`<div class="two">
+   <div class="mini"><b>왜 하는가</b>효소 배터리는 성능이 아니라 <b>수명</b> 때문에 실험실 밖으로 못 나갑니다. 효소를 젤로 묶어 두는 건 이미 알려진 해법인데, <b>젤을 만들 때부터 섞어 넣으면</b> 어떻게 되는지는 정리된 적이 없어요.</div>
+   <div class="mini"><b>한 일</b>색이 빠지는 속도로 효소가 일하는 속도를 재고(wet lab), 그 값을 손계산으로 검증한 컴퓨터 모델에 넣었습니다(dry lab).</div>
+   <div class="mini"><b>알아낸 것</b>효소가 교과서 값보다 20배 느렸습니다. 전류를 붙잡고 있는 건 젤도 열도 아닌 <b>효소</b>였어요.</div>
+   <div class="mini"><b>그래서 남는 것</b>0.2 mm 얇은 젤에 접착제 2.0 mol%를 쓰고 6시간 재자는 설계 기준, 그리고 센서 패치를 <b>2.7배 덜</b> 갈 수 있다는 가능성.</div></div>
+   <div class="note">뒤 페이지들은 이 네 칸이 <b>왜</b> 그렇게 됐는지를 하나씩 풀어 놓은 것입니다. 파란 딱지가 붙은 두 장이 이 연구의 핵심이에요.</div>`,
+   bub:'급하면 이 장만 봐도 돼. 파란 딱지 두 장은 꼭 보고 가고.'},
+ en:{kick:'At a glance',h:'The whole story in 30 seconds',
+   body:`<div class="two">
+   <div class="mini"><b>Why we did it</b>Enzyme batteries stay in the lab because of <b>lifetime</b>, not performance. Tying the enzyme into a gel is a known fix — but nobody had worked out what happens when the glue is <b>mixed in while the gel is made</b>.</div>
+   <div class="mini"><b>What we did</b>We timed a colour fading to measure how fast the enzyme works (wet lab), then fed that number into a computer model checked by hand (dry lab).</div>
+   <div class="mini"><b>What we found</b>The enzyme ran 20 times slower than the textbook value. What holds the current back is neither the gel nor heat — it is the <b>enzyme</b>.</div>
+   <div class="mini"><b>What it leaves</b>A design rule — 0.2 mm gel, 2.0 mol% glue, six-hour read — and the prospect of changing a sensor patch <b>2.7 times less often</b>.</div></div>
+   <div class="note">The pages that follow unpack <b>why</b> each box came out that way. The two with a blue tag are the heart of the project.</div>`,
+   bub:'In a hurry? This page will do — but read the two blue-tagged ones.'}},
+
+{mood:'normal',art:'cell',
+ ko:{kick:'1. 이게 뭔데?',h:'효소로 전기를 만드는 배터리',
+   body:`<p>보통 배터리는 금속으로 전기를 만듭니다. 그런데 <b>포도당</b>으로 전기를 만드는 배터리도 있어요. 금속 촉매 대신 우리 몸에도 있는 <b>효소</b>(생체 안에서 화학 반응을 빠르게 해 주는 단백질)를 씁니다.</p>
+   <p>포도당이 효소를 만나면 전자가 떨어져 나옵니다. 그 전자를 <b>전극</b>(전기가 드나드는 통로가 되는 전도성 물질)이 받아내면 그게 바로 전류예요. 이걸 <b>효소 바이오연료전지(EBFC)</b>라고 부릅니다.</p>
+   <p>우리가 쓴 효소는 <b>GOx</b>(글루코스 옥시데이스, 포도당을 산화시키는 효소)이고, 효소에서 나온 전자를 전극까지 실어 나르는 역할은 <b>페리시안화물</b>(노란색 철 화합물. 전자를 받으면 색이 옅어집니다)이 맡습니다. 이렇게 전자를 중간에서 날라 주는 물질을 <b>매개체</b>라고 해요.</p>`,
+   bub:'쉽게 말하면 설탕물로 돌아가는 아주 작은 발전기야.'},
+ en:{kick:'1. What is this about?',h:'A battery that runs on an enzyme',
+   body:`<p>Most batteries make electricity from metals. But there are batteries that run on <b>glucose</b> instead, using an <b>enzyme</b> (a protein that speeds up a chemical reaction in living things) in place of a metal catalyst.</p>
+   <p>When glucose meets the enzyme, electrons come loose. An <b>electrode</b> (a conducting material that lets electricity in and out) picks them up, and that is a current. This is an <b>enzymatic biofuel cell (EBFC)</b>.</p>
+   <p>Our enzyme is <b>GOx</b> (glucose oxidase, the enzyme that oxidises glucose). Carrying those electrons to the electrode is the job of <b>ferricyanide</b> (a yellow iron compound that pales as it takes electrons). A go-between like this is called a <b>mediator</b>.</p>`,
+   bub:'Think of it as a tiny generator that runs on sugar water.'}},
+
+{mood:'soft',art:'leak',key:true,
+ ko:{kick:'★ 왜 이 연구가 필요한가',h:'수명이 짧으면, 아무리 좋아도 못 씁니다',
+   body:`<p><b>이미 알려진 사실부터.</b> 효소 전극의 수명을 깎는 건 두 가지입니다. 효소가 물에 <b>씻겨 나가는 것</b>, 그리고 남아 있어도 모양이 풀려 <b>기능을 잃는 것</b>. 이 둘 때문에 효소 배터리는 보통 <b>몇 주</b>면 쓸 수 없을 만큼 전류가 떨어집니다 (Rubenwolf et al., 2012; Sané et al., 2013).</p>
+   <p><b>그래서 뭐가 문제냐면.</b> 전류를 더 키우는 연구는 많은데, 그 전류를 <b>오래 유지하는</b> 쪽은 비어 있습니다. 하루 잘 도는 전지는 많아도, 몸에 붙이거나 심어서 몇 달을 버텨야 하는 기기에는 쓸 수가 없어요. 당장 혈당 센서만 해도 전 세계 성인 <b>5억 8,900만 명</b>이 쓰는 물건이고, 2050년에는 8억 5,300만 명으로 늘 거라고 합니다 (IDF, 2025). 수명을 풀면 전지 하나가 아니라 그 기기 전체의 교체 주기가 바뀝니다.</p>
+   <p><b>이미 나온 해법, 그리고 멈춘 지점.</b> 효소를 접착제로 묶는 시도는 있었습니다. 전극을 다 만든 뒤 GA 용액에 <b>담그면</b> 효소의 <b>반감기</b>(활성이 절반으로 줄어드는 데 걸리는 시간)가 27시간에서 47~72시간으로 늘었어요. 그런데 2% 용액에 담그자 효소가 거의 죽었습니다 (Bahar, 2019). 도움이 되는 구간과 해가 되는 구간이 <b>바로 옆에 붙어</b> 있다는 뜻입니다.</p>
+   <div class="note"><b>그런데 — 여기서부터가 우리 질문입니다.</b> 지금까지는 전부 <b>다 만든 전극을 나중에 담그는</b> 방식이었습니다. 젤을 만들 때 <b>처음부터 접착제를 섞어 넣으면</b> 어떻게 되는지는 정리된 적이 없어요. 섞어 넣으면 효소가 그물 안에 갇힌 채 묶이니 더 잘 잡힐 수도 있지만, 반대로 포도당이 들어갈 길까지 같이 좁아질 수도 있습니다. <b>어느 쪽인지 모르는 상태</b>에서 출발했습니다.</div>`,
+   bub:'"이미 아는 것 → 아직 모르는 것 → 그래서 우리가 한 것" 순서로 읽으면 돼.'},
+ en:{kick:'★ Why this work is needed',h:'A short life makes everything else moot',
+   body:`<p><b>Start with what is known.</b> Two things eat the lifetime of an enzyme electrode: the enzyme <b>washes away</b>, and whatever stays <b>unfolds and stops working</b>. Between them, these cells usually lose too much current within <b>weeks</b> (Rubenwolf et al., 2012; Sané et al., 2013).</p>
+   <p><b>Why that is a problem.</b> Plenty of work goes into making the current bigger; far less into <b>keeping</b> it. A cell that runs well for a day is no use in something you wear or implant for months. Wearable glucose sensors alone serve <b>589 million adults</b> worldwide today, projected to reach 853 million by 2050 (IDF, 2025). Solve lifetime and you change the replacement cycle of the whole device, not just the cell.</p>
+   <p><b>The fix that exists, and where it stops.</b> Gluing the enzyme down has been tried. <b>Soaking</b> a finished electrode in GA stretched the enzyme's <b>half-life</b> (the time for activity to fall by half) from 27 hours to 47–72. But a 2% soak killed it almost completely (Bahar, 2019). The helpful dose and the harmful dose sit <b>right next to each other</b>.</p>
+   <div class="note"><b>However — this is where our question starts.</b> Every one of those studies <b>soaked an electrode that was already made</b>. Nobody had worked out what happens when the glue is <b>mixed in while the gel is being cast</b>. Mixed in, the enzyme is tied down while already trapped in the mesh, so it may hold better — or the path glucose takes to get in may narrow at the same time. We began <b>not knowing which</b>.</div>`,
+   bub:'Read it as: what is known → what is not → so what we did.'}},
+
+{mood:'think',art:'science',
+ ko:{kick:'2. 바탕이 되는 과학',h:'세 분야가 한꺼번에 필요해요',
+   body:`<p><b>화학.</b> GA(글루타르알데하이드, 분자 양 끝에 손이 하나씩 달린 작은 접착제 분자)는 <b>키토산</b>(게·새우 껍질에서 얻는 천연 고분자)의 <b>아민기</b>와 효소 표면의 <b>라이신</b>(둘 다 접착제가 붙잡을 수 있는 자리입니다)을 양손으로 하나씩 붙잡아 잇습니다. 다만 단단한 <b>공유결합</b>(원자끼리 전자를 나눠 갖는 강한 결합) 그물이 되려면 접착제와 붙잡을 자리의 비가 0.3쯤 돼야 하는데, 우리가 쓴 건 <b>0.01~0.04</b>였어요. 그래서 우리 젤은 화학적으로 꽉 묶였다기보다 물리적으로 엉킨 쪽에 가까울 수 있습니다.</p>
+   <p><b>생물.</b> GOx는 포도당을 산화시키면서 전자 2개를 내놓습니다. 그 전자를 페리시안화물이 받아 가거나, 공기 중 <b>산소</b>가 먼저 가로챕니다. 산소에게 뺏긴 전자는 전류가 되지 못해요.</p>
+   <p><b>물리.</b> 포도당은 <b>확산</b>(농도가 높은 쪽에서 낮은 쪽으로 저절로 퍼지는 현상)으로 젤에 들어옵니다. 그물이 촘촘할수록 확산이 느려지죠. 이때 <b>틸레 수 Φ</b>(반응이 얼마나 빠른지를 확산이 얼마나 빠른지로 나눈 값)가 <b>젤의 몇 %가 실제로 일하는지</b>를 알려 줍니다. Φ가 1보다 한참 작으면 젤 전체가 고르게 일하고, 크면 바깥쪽만 일하고 안쪽은 놀아요.</p>`,
+   bub:'한 분야만 봐선 답이 안 나와. 그래서 조도 전공을 섞어서 짰어.'},
+ en:{kick:'2. The science behind it',h:'Three fields are needed at once',
+   body:`<p><b>Chemistry.</b> GA (glutaraldehyde — a small glue molecule with a reactive hand at each end) grabs an <b>amine group</b> on <b>chitosan</b> (a natural polymer from crab and shrimp shells) with one hand and a <b>lysine</b> on the enzyme's surface with the other — both are simply places the glue can hold on to. For a properly <b>covalent</b> mesh (atoms sharing electrons in a strong bond) the ratio of glue to binding sites should be around 0.3; ours was <b>0.01–0.04</b>. So our gel may be physically tangled rather than chemically locked.</p>
+   <p><b>Biology.</b> GOx oxidises glucose and releases two electrons. Ferricyanide takes them — unless <b>oxygen</b> in the air gets there first. Electrons lost to oxygen never become current.</p>
+   <p><b>Physics.</b> Glucose enters the gel by <b>diffusion</b> (spreading on its own from where there is more to where there is less). A tighter mesh slows that down. The <b>Thiele modulus Φ</b> (how fast the reaction is, divided by how fast diffusion is) then tells you <b>what share of the gel is actually working</b>. Well below 1 and the whole gel works evenly; large, and only the outer layer works while the inside idles.</p>`,
+   bub:'No single field answers this, which is why our team mixes majors.'}},
+
+{mood:'think',art:'nets',
+ ko:{kick:'3. 우리 질문',h:'그럼 젤로 묶어두면 되지 않을까?',
+   body:`<p>효소를 키토산 젤 안에 가두고 GA로 그물코를 묶었습니다. 농도는 <b>0.5 / 1.0 / 2.0 mol%</b> 세 가지 — 여기서 mol%는 <b>키토산의 붙잡을 자리 100개당 접착제 분자가 몇 개 들어갔는지</b>를 뜻합니다. 그물이 촘촘할수록 효소가 덜 빠져나가겠죠. 그런데 그물이 촘촘해지면 <b>포도당이 들어갈 길도 좁아지고</b>, 접착제가 효소 자체를 상하게 할 수도 있습니다.</p>
+   <div class="note"><b>질문</b> — GA 농도를 바꾸면 전극에 남는 효소 활성이 달라질까? 달라진다면 그 원인은 효소가 덜 빠져나가서일까, 효소가 상해서일까, 길이 막혀서일까?<br><br>
+   <b>가설</b> — 섞어 넣는 농도에서 GA는 주로 효소가 빠져나가는 걸 막는다. 그러니 가교가 촘촘할수록 남는 활성이 올라간다.<br><br>
+   <b>목표 ①</b> 농도별로 남는 활성을 비교한다 &nbsp;·&nbsp; <b>목표 ②</b> 무엇이 신호를 제한하는지 예측한다</div>`,
+   bub:'묶으면 안 도망가. 근데 너무 묶으면 밥도 못 먹어. 어디가 적당할까?'},
+ en:{kick:'3. Our question',h:'So why not tie it down with a gel?',
+   body:`<p>We trapped the enzyme in a chitosan gel and tied the mesh with GA at <b>0.5, 1.0 and 2.0 mol%</b> — where mol% means <b>how many glue molecules went in per 100 binding sites on the chitosan</b>. The tighter the mesh, the less enzyme should escape. But a tighter mesh also <b>narrows the path glucose takes to get in</b>, and the glue may damage the enzyme itself.</p>
+   <div class="note"><b>Question</b> — does changing the GA level change how much enzyme activity the electrode keeps? And if it does, is that because less enzyme leaks, because the enzyme is damaged, or because transport is blocked?<br><br>
+   <b>Hypothesis</b> — at casting doses GA mainly stops leaching, so retained activity should rise with crosslink density.<br><br>
+   <b>Goal ①</b> compare retained activity across densities &nbsp;·&nbsp; <b>Goal ②</b> predict what limits the signal</div>`,
+   bub:'Tie it down and it stays. Tie it too tight and it cannot eat. Where is the sweet spot?'}},
+
+{mood:'normal',art:'flow',
+ ko:{kick:'4. 어떻게 확인했나',h:'재고, 맞춰보고, 그다음에 예측했어요',
+   body:`<p><b>1)</b> 페리시안화물 분석을 470 nm(빛의 파장. 사람 눈에는 파란 계열로 보이는 빛입니다)에서 <b>보정</b>(농도와 흡광도의 관계를 미리 직선으로 맞춰 두는 것)했습니다. 이 물질은 효소에게서 전자를 받아 가기 때문에, 전류계 없이도 효소가 일하는 걸 볼 수 있어요.</p>
+   <p><b>2)</b> 자유 효소(젤에 가두지 않은, 물에 떠 있는 효소)의 속도를 <b>대조군</b>(비교 기준이 되도록 일부러 효소를 뺀 샘플)과 나란히 쟀습니다.</p>
+   <p><b>3)</b> 1 × 1 cm 전극 <b>11개</b>를 만들었습니다. GA 0.5 / 1.0 / 2.0 mol%를 각 3개씩 — Bahar(2019)에서 도움이 됐던 농도와 해가 됐던 농도를 가운데 두고 고른 값입니다. 여기에 효소 없는 대조군 하나와 0.5 mm 두꺼운 젤 하나를 더했어요.</p>
+   <p><b>4)</b> 컴퓨터 모델은 <b>단계마다 손으로 푼 답과 맞춰본 뒤</b>에야 측정값을 넣었습니다.</p>`,
+   bub:'순서가 중요해. 재고 → 맞춰보고 → 그다음에 예측했어.'},
+ en:{kick:'4. How we checked',h:'Measure, verify, then predict',
+   body:`<p><b>1)</b> We <b>calibrated</b> the ferricyanide assay (fitting a straight line between concentration and absorbance in advance) at 470 nm — a wavelength of light in the blue range. Ferricyanide takes electrons from the enzyme, so the enzyme can be watched without a potentiostat.</p>
+   <p><b>2)</b> We measured the speed of free enzyme (not trapped in gel, just floating in solution) alongside a <b>control</b> — a sample with the enzyme deliberately left out, as a baseline.</p>
+   <p><b>3)</b> We cast <b>eleven</b> 1 × 1 cm electrodes — three each at 0.5, 1.0 and 2.0 mol% GA, bracketing the doses that helped and harmed in Bahar (2019), plus a no-enzyme control and one thick 0.5 mm gel.</p>
+   <p><b>4)</b> Every stage of the computer model was <b>checked against an answer solved by hand</b> before any measured value went in.</p>`,
+   bub:'Order matters: measure, verify, and only then predict.'}},
+
+{mood:'normal',art:'cuvette',
+ ko:{kick:'4. 어떻게 확인했나 — wet lab',h:'색이 빠지는 속도를 쟀어요',
+   body:`<p>원래는 <b>포텐셔스탯</b>(전극에 걸리는 전압을 잡아 주면서 전류를 직접 재는 장비)으로 전류를 재려고 했는데 쓸 수 없게 됐습니다. 그래서 <b>색</b>으로 쟀어요. 노란 페리시안화물 용액은 효소가 일할수록 색이 옅어집니다.</p>
+   <p><b>분광광도계</b>(빛을 통과시켜 얼마나 흡수되는지 재는 기계)로 470 nm에서 색이 빠지는 속도를 재면 효소가 얼마나 빨리 일하는지 알 수 있습니다. 이 근처에서는 <b>파장이 1 nm만 틀어져도 흡광도가 14%나</b> 달라져서, 세션마다 같은 파장에서 표준 용액을 다시 읽었어요.</p>`,
+   bub:'전류계가 없으면? 눈에 보이는 색으로 재면 되지.'},
+ en:{kick:'4. How we checked — wet lab',h:'We timed a colour fading',
+   body:`<p>We had planned to use a <b>potentiostat</b> (an instrument that holds the electrode at a set voltage and reads the current directly), but none was available. So we measured <b>colour</b>: a yellow ferricyanide solution gets paler the more the enzyme works.</p>
+   <p>A <b>spectrophotometer</b> (a machine that shines light through a sample and measures how much is absorbed) times that fade at 470 nm, which tells you how fast the enzyme is working. Near that wavelength the absorbance shifts by <b>about 14% per nanometre</b>, so we re-read a standard at the same setting in every session.</p>`,
+   bub:'No ammeter? Then measure something you can see.'}},
+
+{mood:'happy',art:'model',
+ ko:{kick:'4. 어떻게 확인했나 — dry lab',h:"컴퓨터로 '만약에'를 돌렸어요",
+   body:`<p>COMSOL이라는 <b>시뮬레이션 프로그램</b>(실제로 만들어 보지 않고 수식으로 결과를 계산해 보는 소프트웨어)으로 젤 안에서 포도당이 어떻게 퍼지는지, 열이 얼마나 나는지, 전류가 얼마나 나올지를 계산했습니다.</p>
+   <p>중요한 건 그 계산을 믿을 수 있게 만든 방법입니다. 열전도, <b>줄 발열</b>(전류가 흐를 때 생기는 열), 확산, 반응, 두 층 공급, 전류 예측 — <b>여섯 단계 전부 손계산과 맞춰봤고 오차는 1.1% 안</b>이었습니다. 그다음에야 wet lab에서 잰 값을 넣었어요.</p>`,
+   bub:'COMSOL은 젤을 아주 잘게 쪼개서, 칸마다 "여기 포도당이 얼마나 있지?"를 계속 계산해 주는 프로그램이야.'},
+ en:{kick:'4. How we checked — dry lab',h:'We ran the "what ifs" on a computer',
+   body:`<p>With COMSOL, a <b>simulation program</b> (software that works out a result from equations instead of building the thing), we calculated how glucose spreads through the gel, how much heat it makes, and how much current it would give.</p>
+   <p>What matters is how we made those numbers trustworthy. Heat conduction, <b>Joule heating</b> (the warmth a current makes as it flows), diffusion, reaction, two-layer supply, current — <b>all six stages matched a hand calculation to within 1.1%</b>. Only then did the wet-lab numbers go in.</p>`,
+   bub:'COMSOL chops the gel into tiny cells and keeps asking each one, "how much glucose is in here?"'}},
+
+{mood:'wow',art:'ladder',
+ ko:{kick:'5. 알아낸 것',h:'범인은 젤이 아니라 효소였어요',
+   body:`<p>wet lab에서 잰 값을 dry lab 모델에 넣었더니, 전류가 모든 한계선보다 <b>두 자릿수 아래</b>에 있었습니다.</p>
+   <div class="find"><span class="n">1</span><p><b>분석법은 잘 작동했고, 효소가 느렸어요.</b> 보정선이 R² 0.9995(1에 가까울수록 데이터가 직선에 잘 맞는다는 뜻)로 깨끗했습니다. 효소를 2배 넣으니 속도가 2.3배가 됐고 대조군은 반응하지 않았으니, 색이 빠지는 건 확실히 효소가 하는 일이에요. 다만 <b>반응 속도 상수</b>(효소 하나가 1초에 얼마나 많은 상대와 반응하는지를 나타내는 값)가 10, 교과서 값은 240이었습니다.</p></div>
+   <div class="find"><span class="n">2</span><p><b>2.0 mol%만 2시간 안에 굳었어요.</b> 16 °C에서는 아무것도 굳지 않았고, 23 °C에서는 2.0만 굳었습니다. 일주일 뒤엔 GA를 안 넣은 것까지 전부 굳어 있었는데, 그건 가교가 아니라 <b>마른 것</b>으로 봅니다.</p></div>
+   <div class="find"><span class="n">3</span><p><b>젤도 열도 범인이 아니었어요.</b> 젤이 길을 막는 게 문제였다면 전류가 포도당 공급 한계(2.05) 근처까지 올라왔어야 합니다. 실제 예측은 0.006, 한계의 0.3%였어요. 젤의 <b>투과도</b>(젤 안에서 물질이 얼마나 잘 퍼지는지)를 절반 아래로 낮춰도 전류는 1%도 안 변했고, 열은 0.00000001 K 수준이었습니다.</p></div>
+   <div class="find"><span class="n">4</span><p><b>2시간 측정으론 못 봤을 거예요.</b> 전극 하나에서 나올 신호가 시간당 0.16~0.53%인데, 2시간 측정의 <b>잡음</b>(아무 일이 없어도 측정값이 저절로 흔들리는 정도)이 0.35%라 묻힙니다. 6시간이면 잡음이 0.10%로 떨어져서 보여요.</p></div>
+   <div class="note">그러니까 전류가 작은 이유는 <b>길이 막혀서가 아니라, 효소가 느려서</b>입니다. 그렇다면 전극을 어떻게 만들어야 할지가 따라 나옵니다.</div>`,
+   bub:'길이 막힌 게 아니었어. 일꾼이 느린 거였어!'},
+ en:{kick:'5. What we found',h:'The culprit was the enzyme, not the gel',
+   body:`<p>Feeding the wet-lab number into the dry-lab model put the current <b>two orders of magnitude</b> below every ceiling.</p>
+   <div class="find"><span class="n">1</span><p><b>The assay worked, and the enzyme was slow.</b> The calibration line came out clean at R² 0.9995 (the closer to 1, the better the data fit a straight line). Doubling the enzyme raised the rate 2.3-fold and the control did not react, so the fading really is the enzyme's doing. But the <b>rate constant</b> — how many partners one enzyme molecule reacts with per second — was 10 against a textbook 240.</p></div>
+   <div class="find"><span class="n">2</span><p><b>Only 2.0 mol% set within two hours.</b> Nothing set at 16 °C; at 23 °C only 2.0 did. After a week every tube had set, including the one with no GA at all — so we read that as <b>drying</b>, not crosslinking.</p></div>
+   <div class="find"><span class="n">3</span><p><b>Neither the gel nor heat was to blame.</b> If the gel were blocking the way, the current should have climbed towards the glucose ceiling of 2.05. The prediction was 0.006 — 0.3% of it. Cutting the gel's <b>permeability</b> (how easily things spread inside it) by more than half moved the current under 1%, and heating came out near 0.00000001 K.</p></div>
+   <div class="find"><span class="n">4</span><p><b>A two-hour run would have missed it.</b> One electrode gives about 0.16–0.53% per hour, while two hours of <b>noise</b> — the wobble a reading has even when nothing is happening — is 0.35%, so the signal disappears. Over six hours the noise drops to 0.10% and it shows.</p></div>
+   <div class="note">So the current is small <b>because the enzyme is slow, not because the path is blocked</b>. And that tells you how the electrode should be built.</div>`,
+   bub:'The road was never blocked. The worker was just slow!'}},
+
+{mood:'think',art:'ga',
+ ko:{kick:'6. 그럼 원래 질문은?',h:'GA를 많이 넣으면 효소가 더 남을까?',
+   body:`<p>이 질문은 dry lab 모델로 답했습니다. GA 농도마다 <b>처음 살아 있는 효소의 양</b>과 <b>반감기</b>(활성이 절반으로 줄어드는 데 걸리는 시간)를 넣고 24시간을 돌려본 거예요.</p>
+   <p>결과는 <b>뒤집힘</b>이었습니다. 2.0 mol%는 접착제가 많아 처음엔 가장 낮게 출발하지만(25%), 반감기가 길어서 <b>하루 뒤에는 가장 많이 남습니다</b>. 0.5 mol%는 처음엔 제일 높아도 24시간 뒤엔 처음의 4분의 1만 남아요.</p>
+   <div class="note"><b>읽는 법</b> — 이건 측정이 아니라 <b>예측</b>입니다. 반감기를 가정해 넣은 값이라 "GA를 늘리면 이런 모양이 된다"는 시나리오예요. 다만 우리가 섞어 넣은 농도는 효소가 상하는 농도보다 100배쯤 낮으니, 효소가 망가져서 처음 값이 낮아질 가능성은 작다고 봅니다.</div>`,
+   bub:'시작이 조금 낮아도, 하루 뒤엔 2.0이 제일 많이 남아.'},
+ en:{kick:'6. Back to the first question',h:'Does more GA keep more enzyme?',
+   body:`<p>We answered this one with the dry-lab model. For each GA level we put in <b>how much enzyme is active at the start</b> and its <b>half-life</b> (the time for activity to fall by half), then ran 24 hours.</p>
+   <p>The answer was a <b>crossover</b>. With all that glue, 2.0 mol% starts lowest (25%), but its longer half-life means it <b>has the most left after a day</b>. 0.5 mol% starts highest and keeps only a quarter of it by 24 hours.</p>
+   <div class="note"><b>How to read this</b> — it is a <b>prediction</b>, not a measurement: the half-lives were assumed, so it shows the shape more GA would give. That said, our casting doses sit about 100 times below the range that damages the enzyme, so damage is unlikely to be what lowers the start.</div>`,
+   bub:'It starts a little lower, but after a day the 2.0 gel has the most left.'}},
+
+{mood:'happy',art:'proto',
+ ko:{kick:'7. 그래서',h:'이런 전극을 만들자고 제안합니다',
+   body:`<p>1 × 1 cm <b>카본 클로스</b>(탄소 섬유를 천처럼 짠 전극 재료) 위에 <b>0.2 mm 키토산 젤</b>(1 cm²당 20 µL)을 얹고, 그 안에 효소와 <b>GA 2.0 mol%</b>를 섞습니다. 포도당과 페리시안화물이 젤로 들어가 효소를 만나고, 거기서 생긴 페로시안화물이 전자를 천에 넘겨줍니다. 그래서 전류가 곧 '남아 있는 효소의 양'을 알려줘요.</p>
+   <div class="note"><b>왜 0.2 mm인가</b> — 얇아야 전류가 효소 양에 그대로 비례합니다. 틸레 수 Φ가 1보다 훨씬 작아서 젤의 97% 이상이 고르게 일하거든요. 두꺼우면 바깥쪽 효소만 일하고 안쪽은 놀기 때문에, 전류를 봐도 효소가 얼마나 남았는지 알 수 없습니다. 게다가 1 mm짜리는 <b>정상 상태</b>(값이 더 변하지 않고 일정해진 상태)까지 27분이 걸리는데, 0.2 mm는 <b>1분</b>이면 됩니다.<br><br>
+   <b>왜 2.0 mol%인가</b> — 2시간 안에 재현성 있게 굳은 유일한 농도였습니다. 굳지 않으면 전극마다 두께가 달라져서 비교 자체가 안 돼요.</div>`,
+   bub:'결론만 내고 끝내면 안 되지. 그래서 이렇게 만들자는 제안이야.'},
+ en:{kick:'7. So what',h:'This is the electrode we propose',
+   body:`<p>On a 1 × 1 cm <b>carbon cloth</b> (an electrode material woven from carbon fibre), lay a <b>0.2 mm chitosan gel</b> (20 µL per cm²) holding the enzyme and <b>2.0 mol% GA</b>. Glucose and ferricyanide diffuse in and meet the enzyme; the ferrocyanide that forms hands electrons to the cloth. So the current reports how much enzyme is still alive.</p>
+   <div class="note"><b>Why 0.2 mm</b> — thin keeps the current proportional to the enzyme. The Thiele modulus sits far below 1, so over 97% of the gel works evenly. In a thick gel only the outer layer works while the inside idles, and then the current no longer tells you how much enzyme is left. A 1 mm gel also needs 27 minutes to reach <b>steady state</b> (the point where values stop changing); a 0.2 mm one takes about <b>a minute</b>.<br><br>
+   <b>Why 2.0 mol%</b> — it was the only level that set reproducibly within two hours. If it does not set, thickness varies from electrode to electrode and no comparison is possible.</div>`,
+   bub:'Stopping at a conclusion is not enough. This is what we propose building.'}},
+
+{mood:'wow',art:'sigma',
+ ko:{kick:'7. 그래서',h:'그리고 이렇게 재면 보입니다',
+   body:`<p>효소를 <b>3배</b> 넣고 <b>6시간</b> 동안 재면, 활성이 30%만 남아 있어도 신호가 잡음의 1.6배(그래프의 1.6σ)에서 <b>4.8배</b>로 올라갑니다. σ(시그마)는 잡음 한 칸의 크기를 뜻하고, 보통 잡음의 3배를 넘어야 "있다"고 말할 수 있어요. 그 선을 넘기는 지점입니다.</p>
+   <p><b>측정 순서</b> — 전극을 완충액(산성도를 일정하게 유지해 주는 용액)으로 세 번 헹구고, 0 · 1 · 2 · 4 · 6시간에 같은 <b>큐벳</b>(분광광도계에 넣는 투명한 작은 용기)을 같은 방향으로 놓고 3번씩 읽습니다. 효소 없는 젤과 용액만 담은 비커를 대조군으로 같이 돌리고요.</p>
+   <div class="note">이 순서는 프로토콜에 바로 실행할 수 있게 적혀 있습니다. 재기만 하면 앞 페이지의 예측이 결과가 돼요.</div>`,
+   bub:'이게 우리가 다음 팀에게 넘기는 측정이야. 그대로 하면 돼.'},
+ en:{kick:'7. So what',h:'And this is how to make it visible',
+   body:`<p>With <b>three times</b> the enzyme, read over <b>six hours</b>, the signal climbs from 1.6 to <b>4.8</b> times the noise even if only 30% of the activity is left. The σ on the chart is one unit of that noise, and a signal usually has to clear about three of them before you can call it real — this is what gets you past that line.</p>
+   <p><b>The run</b> — rinse each electrode three times in buffer (a solution that holds the acidity steady), then read at 0, 1, 2, 4 and 6 hours, three times each, with the same <b>cuvette</b> (the small clear vessel that goes into the spectrophotometer) in the same orientation. Run a no-enzyme gel and a solution-only beaker alongside as controls.</p>
+   <div class="note">That sequence is written out ready to run in the protocol. Do the measurement and the prediction on the previous page becomes a result.</div>`,
+   bub:'This is the measurement we hand over. Just follow it.'}},
+
+{mood:'soft',art:'wider',key:true,
+ ko:{kick:'★ 이 연구가 남기는 것',h:'전류 하나를 못 쟀어도, 남는 게 있습니다',
+   body:`<p><b>① 숫자로 말하면.</b> 가교가 효소의 반감기를 27시간에서 72시간으로 늘린다면, 센서 패치를 갈아 끼우는 횟수가 <b>2.7배</b> 줄어듭니다. 일주일에 두 번 갈던 걸 세 주에 두 번으로 바꾸는 정도예요. 소모품 비용과 쓰레기, 그리고 쓰는 사람의 번거로움이 그만큼 줄어듭니다.</p>
+   <p><b>② 방법이 옮겨 갑니다.</b> 이 연구에서 쓴 순서 — 효소 속도를 색으로 재고 → 손계산으로 검증한 모델에 넣고 → 실험을 얼마나 오래 해야 하는지 <b>먼저</b> 정한다 — 는 GOx와 페리시안화물에만 쓸 수 있는 게 아닙니다. 다른 효소·매개체 조합에도 그대로 적용돼요. 특히 포텐셔스탯이 없는 학부 실험실에서도 할 수 있다는 점이 큽니다.</p>
+   <p><b>③ 설계 기준이 하나 생겼습니다.</b> "가교가 효과가 있는지 보려면 전극을 최소 6시간은 재야 한다"는 건 이 연구 전에는 아무도 숫자로 말해 주지 않았습니다. 우리가 2시간 계획으로 출발했다가 계산으로 알아낸 것이고, 다음 사람은 그 계산을 다시 할 필요가 없습니다.</p>
+   <p><b>④ 체내로 갈 수 있을지도 확인했습니다.</b> 발열은 0.01 K 아래로, 몸에 심는 기기의 안전 기준인 +2 K보다 한참 낮았습니다. K(켈빈)는 온도 차이의 단위이고, 1 K는 1 °C만큼의 차이와 같습니다 (Herrera Morales, 2018). 적어도 열 때문에 막히지는 않는다는 뜻이에요.</p>
+   <div class="note"><b>솔직하게 — 한계</b>: 전극 전류는 아직 재지 않았습니다. 효소 속도는 4배 범위로 불확실하고, 젤 두께와 남아 있는 활성은 가정값이며, 실험실 온도도 15~23 °C로 흔들렸어요. <i>전극 증거가 아직 없는 만큼, 위 네 가지는 '확인된 사실'이 아니라 '확인해 볼 가치가 충분한 것'으로 읽어 주세요.</i></div>`,
+   bub:'전류를 못 쟀다고 아무것도 안 남은 건 아니야. 다음 사람이 덜 헤매게 됐잖아.'},
+ en:{kick:'★ What this work leaves',h:'We never measured a current — and still, something is left',
+   body:`<p><b>① Put as a number.</b> If crosslinking stretches the enzyme's half-life from 27 to 72 hours, a sensor patch needs changing <b>2.7 times less often</b> — roughly twice a week becoming twice in three weeks. That is less cost, less waste, and less hassle for whoever wears it.</p>
+   <p><b>② The method travels.</b> The sequence we used — read the enzyme's speed as a colour, feed it into a hand-checked model, and decide <b>in advance</b> how long the experiment has to run — is not tied to GOx and ferricyanide. It carries over to other enzyme and mediator pairs, and it works in an undergraduate lab with no potentiostat.</p>
+   <p><b>③ There is now a design rule.</b> "To see whether crosslinking helps, read the electrode for at least six hours" is something nobody had put a number on before. We learned it by calculation after planning two hours — and the next team does not have to repeat that calculation.</p>
+   <p><b>④ The route into the body is not blocked by heat.</b> Heating stayed under 0.01 K — K is a unit of temperature difference, and 1 K is the same size as 1 °C — far below the +2 K safety limit for implanted devices (Herrera Morales, 2018).</p>
+   <div class="note"><b>Said plainly — the limits</b>: we have not yet measured an electrode current. The enzyme speed is uncertain by a factor of four, gel thickness and remaining activity were assumed, and the lab drifted between 15 and 23 °C. <i>With no electrode evidence yet, read the four points above as things worth checking, not things established.</i></div>`,
+   bub:'Not measuring the current does not mean nothing is left. The next person wanders less.'}},
+
+{mood:'happy',art:'steps',
+ ko:{kick:'8. 마지막',h:'다음 팀에게 남기는 것',
+   body:`<p><b>1. 효소 속도부터 재세요.</b> 첫 주에 효소가 얼마나 빠른지 재고, 그 값으로 측정 시간을 정하면 됩니다. 우리처럼 2시간으로 잡았다가 다시 하지 않아도 돼요.</p>
+   <p><b>2. 가정한 값을 실제로 재세요.</b> 젤의 투과도, 남아 있는 활성, 빠져나간 효소량 — 우리가 가정으로 두고 간 것들입니다. 이게 측정되면 6번 페이지의 예측이 결과가 됩니다.</p>
+   <div class="note"><a href="${DRIVE}" target="_blank" rel="noopener">자세한 프로토콜과 원자료 보기 →</a></div>
+   <p style="margin-top:14px"><b>참고 문헌</b></p>
+   <div class="reflist">${REFS}</div>`,
+   bub:'실패한 실험도, 다음 사람이 덜 헤매면 그걸로 성공이야. 끝까지 봐줘서 고마워!'},
+ en:{kick:'8. Last page',h:'What we leave for the next team',
+   body:`<p><b>1. Measure the enzyme speed first.</b> Find out how fast it is in week one, then size the assay from that number. You will not have to plan two hours and redo it, as we did.</p>
+   <p><b>2. Measure the things we had to assume</b> — the gel's permeability, the activity left, and how much enzyme leaks out. Measure those and the prediction on page 6 becomes a result.</p>
+   <div class="note"><a href="${DRIVE}" target="_blank" rel="noopener">See the full protocol and raw data →</a></div>
+   <p style="margin-top:14px"><b>References</b></p>
+   <div class="reflist">${REFS}</div>`,
+   bub:'An experiment that falls short still counts, if the next person wanders less. Thanks for reading to the end!'}}
+];
+</script>
+
+<script>
+/* ============ behaviour ============ */
+let lang='ko', idx=0;
+try{const s=localStorage.getItem('g12lang'); if(s==='ko'||s==='en') lang=s;}catch(e){}
+const cardEl=document.getElementById('card'), bubEl=document.getElementById('bubble'),
+      catEl=document.getElementById('cat'), dotsEl=document.getElementById('dots'),
+      prevEl=document.getElementById('prev'), nextEl=document.getElementById('next'),
+      koB=document.getElementById('btnKo'), enB=document.getElementById('btnEn'),
+      brand=document.getElementById('brandTxt');
+
+function render(){
+  const p=PAGES[idx], t=p[lang];
+  document.documentElement.lang = lang==='ko'?'ko':'en';
+  brand.textContent = lang==='ko' ? 'Group 12 · EBFC 하이드로젤 가교 밀도' : 'Group 12 · EBFC hydrogel crosslink density';
+  catEl.innerHTML = drawCat(p.mood);
+  bubEl.textContent = t.bub;
+  ART=buildArt();
+  cardEl.innerHTML = '<span class="kicker'+(p.key?' key':'')+'">'+t.kick+'</span><h2>'+t.h+'</h2>'
+    + (p.art?ART[p.art]:'') + t.body;
+  cardEl.scrollTop = 0;
+  koB.setAttribute('aria-pressed', lang==='ko'); enB.setAttribute('aria-pressed', lang==='en');
+  prevEl.disabled = idx===0; nextEl.disabled = idx===PAGES.length-1;
+  [...dotsEl.children].forEach((b,i)=>b.setAttribute('aria-current', i===idx));
+}
+PAGES.forEach((_,i)=>{
+  const b=document.createElement('button');
+  b.setAttribute('aria-label','page '+(i+1));
+  b.onclick=()=>{idx=i;render();};
+  dotsEl.appendChild(b);
+});
+function go(d){const n=idx+d; if(n>=0&&n<PAGES.length){idx=n;render();}}
+prevEl.onclick=()=>go(-1); nextEl.onclick=()=>go(1);
+koB.onclick=()=>{lang='ko';save();render();};
+enB.onclick=()=>{lang='en';save();render();};
+function save(){try{localStorage.setItem('g12lang',lang);}catch(e){}}
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'){go(1);} else if(e.key==='ArrowLeft'){go(-1);}
+});
+let x0=null,y0=null;
+addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});
+addEventListener('touchend',e=>{
+  if(x0===null)return;
+  const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0;
+  if(Math.abs(dx)>56 && Math.abs(dx)>Math.abs(dy)*1.6) go(dx<0?1:-1);
+  x0=null;
+},{passive:true});
+render();
+</script>
+</body>
+</html>
